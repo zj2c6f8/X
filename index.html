@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITHUWA AI HUB | V.02</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #ffffff; color: #1a1a1a; }
+        .sidebar-item:hover { background: #f3f4f6; }
+        .card { border: 1px solid #e5e7eb; border-radius: 8px; }
+        .active-tab { border-left: 3px solid #000; font-weight: 600; }
+    </style>
+</head>
+<body class="flex h-screen">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 border-r p-6 hidden md:flex flex-col">
+        <h1 class="text-xl font-bold mb-8">SITHUWA AI</h1>
+        <nav class="space-y-2">
+            <div onclick="showTab('chat')" class="sidebar-item p-2 cursor-pointer">AI Chat & Code</div>
+            <div onclick="showTab('photo')" class="sidebar-item p-2 cursor-pointer">AI Image Gen</div>
+            <div onclick="showTab('tt')" class="sidebar-item p-2 cursor-pointer">Media Extract</div>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-8 overflow-y-auto">
+        <div id="content" class="max-w-2xl mx-auto">
+            <!-- AI CHAT MODULE -->
+            <div id="tab-chat" class="tab">
+                <h2 class="text-2xl font-semibold mb-4">AI Chat Terminal</h2>
+                <div id="chat-box" class="h-80 border rounded p-4 mb-4 overflow-y-auto bg-gray-50 text-sm"></div>
+                <div class="flex gap-2">
+                    <input id="chat-inp" class="flex-1 border p-2 rounded" placeholder="Ask anything...">
+                    <button onclick="askAI()" class="bg-black text-white px-6 py-2 rounded">Send</button>
+                </div>
+            </div>
+
+            <!-- AI PHOTO MODULE -->
+            <div id="tab-photo" class="tab hidden">
+                <h2 class="text-2xl font-semibold mb-4">AI Image Generator</h2>
+                <div id="img-box" class="h-64 border rounded mb-4 flex items-center justify-center bg-gray-100">AI Preview Ready</div>
+                <div class="flex gap-2">
+                    <input id="img-inp" class="flex-1 border p-2 rounded" placeholder="Describe image...">
+                    <button onclick="genImg()" class="bg-black text-white px-6 py-2 rounded">Generate</button>
+                </div>
+            </div>
+
+            <!-- TT DOWNLOAD MODULE -->
+            <div id="tab-tt" class="tab hidden">
+                <h2 class="text-2xl font-semibold mb-4">TikTok Downloader</h2>
+                <input id="tt-inp" class="w-full border p-2 rounded mb-4" placeholder="Paste link here...">
+                <button onclick="dlTT()" class="bg-black text-white px-6 py-2 rounded">Extract Video</button>
+                <div id="tt-res" class="mt-4 text-sm font-mono"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function showTab(id) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.add('hidden'));
+            document.getElementById('tab-' + id).classList.remove('hidden');
+        }
+
+        async function askAI() {
+            let p = document.getElementById('chat-inp').value;
+            let box = document.getElementById('chat-box');
+            box.innerHTML += `<div class="mb-2"><b>You:</b> ${p}</div>`;
+            let res = await fetch(`https://bltly.xyz/api/chat?p=${encodeURIComponent(p)}`);
+            let data = await res.json();
+            box.innerHTML += `<div class="mb-2"><b>AI:</b> ${data.text}</div>`;
+        }
+
+        function genImg() {
+            let p = document.getElementById('img-inp').value;
+            document.getElementById('img-box').innerHTML = `<img src="https://image.pollinations.ai/prompt/${encodeURIComponent(p)}">`;
+        }
+
+        async function dlTT() {
+            let url = document.getElementById('tt-inp').value;
+            let res = await fetch(`https://api.tiklydown.eu.org/api/download?url=${encodeURIComponent(url)}`);
+            let d = await res.json();
+            document.getElementById('tt-res').innerHTML = `<a href="${d.video.noWatermark}" target="_blank" class="text-blue-600 underline">Download Clean Video</a>`;
+        }
+    </script>
+</body>
+</html>
